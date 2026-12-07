@@ -642,8 +642,7 @@ class TTADataset(Dataset):
     def _load_compa_feats(self, data):
         """Load CompA choice features for multiple choice tasks."""
         dataset_name = "compa"
-        rev_audio = data["rev_audio"]
-        rev_audio_file_name = os.path.basename(rev_audio).replace(".wav", ".pt")
+        rev_audio_file_name = f"{data['text_id']}_rev.pt"
         # Rev Audio embed.
         data[f"{self.clap_variant}_audio_rev"] = self._load_pre_extracted_feats(
             feats_name=f"{self.clap_variant}_audio",
@@ -728,9 +727,7 @@ class TTADataset(Dataset):
         """Pre-load all features into memory to speed up data loading."""
         laionclap_dim = 512
         text_file_name = f"{data['text_id']}.pt"
-        audio_file_name = os.path.basename(data["audio_file_path"]).replace(
-            ".wav", ".pt"
-        )
+        audio_file_name = text_file_name
         dataset_name = data["dataset"]
 
         # Base features

@@ -993,15 +993,15 @@ class AudioSepSeparator(AudioSeparator):
 
 def check_all_file_exists(
     datasets: list[str],
-    audio_files: list[str],
+    file_names: list[str],
     feats_dir: str,
     feats_name: str,
 ) -> bool:
     """Check if all feature files in the batch exist"""
     all_exist = True
-    for i in range(len(audio_files)):
+    for i in range(len(file_names)):
         dataset = datasets[i]
-        file_name = os.path.basename(audio_files[i]).replace(".wav", ".pt")
+        file_name = file_names[i]
         save_path = os.path.join(feats_dir, feats_name, dataset, file_name)
         if not os.path.exists(save_path):
             all_exist = False
@@ -1091,13 +1091,11 @@ def clap_extract(dataloader, feats_dir: str, embedder: CLAPEmbedder):
         text_ids = batch["text_id"]
         datasets = batch["dataset"]
 
-        audio_file_names = [
-            os.path.basename(path).replace(".wav", ".pt") for path in audio_files
-        ]
+        audio_file_names = [f"{text_id}.pt" for text_id in text_ids]
         text_file_names = [f"{text_id}.pt" for text_id in text_ids]
 
         if check_all_file_exists(
-            datasets, audio_files, feats_dir, f"{embedder.name}_audio"
+            datasets, audio_file_names, feats_dir, f"{embedder.name}_audio"
         ) and check_all_file_exists(
             datasets, text_file_names, feats_dir, f"{embedder.name}_text"
         ):
@@ -1131,7 +1129,7 @@ def clap_extract(dataloader, feats_dir: str, embedder: CLAPEmbedder):
             rev_text_embeddings = embedder.embed_texts([rev_texts[i]])
             rev_audio_embeddings = embedder.embed_audios([rev_audios[i]])
             rev_text_file_name = f"{text_ids[i]}_rev.pt"
-            rev_audio_file_name = os.path.basename(rev_audios[i]).replace(".wav", ".pt")
+            rev_audio_file_name = f"{text_ids[i]}_rev.pt"
             save_feats(
                 feats_dir=feats_dir,
                 feats_name=f"{embedder.name}_text",
